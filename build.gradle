@@ -1,0 +1,11 @@
+plugins { id 'java' }
+group = 'net.zerix'
+version = '0.1.0'
+sourceCompatibility = JavaVersion.VERSION_1_8
+targetCompatibility = JavaVersion.VERSION_1_8
+repositories { mavenCentral() }
+tasks.withType(JavaCompile) { options.encoding = 'UTF-8' }
+jar {
+    archiveBaseName = 'ZERIX-CLIENT-CORE'
+    manifest { attributes('Implementation-Title': 'ZERIX CLIENT Core', 'Implementation-Version': project.version) }
+}
