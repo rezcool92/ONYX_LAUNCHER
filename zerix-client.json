@@ -1,0 +1,21 @@
+{
+  "id": "zerix-client",
+  "name": "ZERIX CLIENT",
+  "version": "0.2.0",
+  "platform": "java",
+  "minecraftVersion": "1.8.9",
+  "target": "OptiFine",
+  "forge": false,
+  "javaCompatibility": "1.8",
+  "entryPoint": "net.zerix.client.ui.ZerixSettingsCenter",
+  "artifact": "build/libs/ZERIX-CLIENT-0.2.0.jar",
+  "status": {
+    "desktopSettingsCenter": true,
+    "moduleCatalogue": true,
+    "persistedModuleToggles": true,
+    "inGameIntegration": false,
+    "liveMinecraftFeatureHooks": false,
+    "pojavCompatibilityTested": false
+  },
+  "settingsPath": "~/.zerix/modules.properties"
+}
