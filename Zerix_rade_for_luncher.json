@@ -8,7 +8,13 @@
   "minecraftArguments": "--tweakClass net.zerix.client.launch.ZerixTweaker",
   "libraries": [
     {
-      "name": "net.sf.jopt-simple:jopt-simple:4.6"
+      "name": "net.sf.jopt-simple:jopt-simple:4.6",
+      "downloads": {
+        "artifact": {
+          "path": "net/sf/jopt-simple/jopt-simple/4.6/jopt-simple-4.6.jar",
+          "url": "https://libraries.minecraft.net/net/sf/jopt-simple/jopt-simple/4.6/jopt-simple-4.6.jar"
+        }
+      }
     },
     {
       "name": "net.minecraft:launchwrapper:1.12"
