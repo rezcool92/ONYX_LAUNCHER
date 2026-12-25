@@ -42,13 +42,14 @@ jar {
 
 tasks.register('zerixZip', Zip) {
     dependsOn tasks.named('jar')
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     archiveFileName = "ZERIX-${project.version}.zip"
     destinationDirectory = layout.buildDirectory.dir('distributions')
     into('ZERIX') {
         from(tasks.named('jar')) {
             rename { 'Zerix_app.jar' }
         }
-        from('Zerix_rade_for_luncher.json')
+        from('Zerix_rade_for_luncher.json') {
+            rename { 'ZERIX.json' }
+        }
     }
 }

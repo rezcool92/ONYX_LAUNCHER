@@ -1,5 +1,5 @@
 {
-  "id": "zerix-1.8.9",
+  "id": "ZERIX",
   "inheritsFrom": "1.8.9-OptiFine_HD_U_M5",
   "type": "release",
   "time": "2026-12-25T00:00:00+00:00",
@@ -12,17 +12,12 @@
     },
     {
       "name": "net.zerix:Zerix_app:0.3.1",
-      "url": "https://github.com/rezcool92/ONYX_LAUNCHER/releases/download/v0.3.1/"
+      "downloads": {
+        "artifact": {
+          "path": "net/zerix/Zerix_app/0.3.1/Zerix_app-0.3.1.jar",
+          "url": "https://github.com/rezcool92/ONYX_LAUNCHER/releases/download/v0.3.1/Zerix_app-0.3.1.jar"
+        }
+      }
     }
-  ],
-  "client": {
-    "tweakClass": "net.zerix.client.launch.ZerixTweaker"
-  },
-  "zerix": {
-    "minecraftVersion": "1.8.9",
-    "optifineParent": "1.8.9-OptiFine_HD_U_M5",
-    "forge": false,
-    "runtime": "LaunchWrapper",
-    "features": ["Right Shift overlay", "FPS", "CPS", "XYZ", "WASD"]
-  }
+  ]
 }
