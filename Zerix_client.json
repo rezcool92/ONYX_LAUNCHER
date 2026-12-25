@@ -1,0 +1,21 @@
+{
+  "id": "zerix-client",
+  "name": "ZERIX CLIENT",
+  "version": "0.2.0",
+  "type": "desktop-settings-center",
+  "platform": "Java",
+  "javaTarget": "8",
+  "mainClass": "net.zerix.client.ui.ZerixSettingsCenter",
+  "mainJar": "ZERIX-CLIENT.jar",
+  "minecraft": {
+    "version": "1.8.9",
+    "modLoader": "none",
+    "optifineTarget": true,
+    "runtimeIntegration": "not-yet-implemented"
+  },
+  "notes": [
+    "This package currently contains the standalone ZERIX desktop settings center.",
+    "Module toggles save preferences locally but do not yet activate features inside Minecraft.",
+    "This JSON is package metadata, not a PojavLauncher version manifest."
+  ]
+}
