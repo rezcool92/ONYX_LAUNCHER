@@ -58,7 +58,7 @@ public final class ZerixSettingsCenter {
   }
   private static String escape(String s){return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");}
   private static final class Header extends JPanel{
-    float phase=0;Header(){setPreferredSize(new Dimension(0,112));new Timer(35,new ActionListener(){public void actionPerformed(ActionEvent e){phase+=.01f;if(phase>1)phase=0;repaint();}}).start();}
+    float phase=0;Header(){setPreferredSize(new Dimension(0,112));new javax.swing.Timer(35,new ActionListener(){public void actionPerformed(ActionEvent e){phase+=.01f;if(phase>1)phase=0;repaint();}}).start();}
     protected void paintComponent(Graphics g){Graphics2D x=(Graphics2D)g.create();x.setPaint(new GradientPaint((int)(getWidth()*phase),0,new Color(72,20,32),getWidth(),getHeight(),new Color(15,55,43)));x.fillRect(0,0,getWidth(),getHeight());x.setColor(RED);x.setFont(new Font("SansSerif",Font.BOLD,34));x.drawString("ZERIX",27,53);x.setColor(GREEN);x.setFont(new Font("SansSerif",Font.BOLD,14));x.drawString("CLIENT SETTINGS  /  JAVA 1.8.9",31,79);x.dispose();}
   }
 }
