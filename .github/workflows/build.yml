@@ -4,7 +4,7 @@ on:
     branches: [ main ]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,11 +19,20 @@ jobs:
           gradle-version: '8.7'
       - name: Compile and package ZERIX
         run: gradle clean build zerixZip
-      - name: Upload compiled JAR and ZIP
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ZERIX-0.2.0
+          name: ZERIX-0.3.0
           path: |
-            build/libs/*.jar
-            build/distributions/ZERIX.zip
+            build/libs/Zerix_app.jar
+            build/distributions/ZERIX-0.3.0.zip
           if-no-files-found: error
+      - name: Publish launcher JAR
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.3.0
+          name: ZERIX 0.3.0
+          files: |
+            build/libs/Zerix_app.jar
+            Zerix_rade_for_luncher.json
+          fail_on_unmatched_files: true

@@ -4,15 +4,23 @@ plugins {
 }
 
 group = 'net.zerix'
-version = '0.2.0'
+version = '0.3.0'
 
 sourceCompatibility = JavaVersion.VERSION_1_8
 targetCompatibility = JavaVersion.VERSION_1_8
 
-repositories { mavenCentral() }
+repositories {
+    maven { url = 'https://libraries.minecraft.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly('net.minecraft:launchwrapper:1.12') { transitive = false }
+    compileOnly 'org.ow2.asm:asm-debug-all:5.0.3'
+}
 
 application {
-    mainClass = 'net.zerix.client.ui.ZerixSettingsCenter'
+    mainClass = 'net.zerix.client.launch.ZerixTweaker'
 }
 
 tasks.withType(JavaCompile) {
@@ -20,12 +28,12 @@ tasks.withType(JavaCompile) {
 }
 
 jar {
-    archiveBaseName = 'ZERIX-CLIENT'
+    archiveBaseName = 'Zerix_app'
     manifest {
         attributes(
-            'Main-Class': 'net.zerix.client.ui.ZerixSettingsCenter',
             'Implementation-Title': 'ZERIX CLIENT',
-            'Implementation-Version': project.version
+            'Implementation-Version': project.version,
+            'TweakClass': 'net.zerix.client.launch.ZerixTweaker'
         )
     }
 }
@@ -33,14 +41,11 @@ jar {
 tasks.register('zerixZip', Zip) {
     dependsOn tasks.named('jar')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    archiveFileName = 'ZERIX.zip'
+    archiveFileName = 'ZERIX-0.3.0.zip'
     destinationDirectory = layout.buildDirectory.dir('distributions')
     into('ZERIX') {
         from(tasks.named('jar'))
-        rename { 'ZERIX-CLIENT.jar' }
-        from('Zerix_client.json')
-        from('README.md') {
-            rename { 'README.txt' }
-        }
+        rename { 'Zerix_app.jar' }
+        from('Zerix_rade_for_luncher.json')
     }
 }
