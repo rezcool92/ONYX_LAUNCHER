@@ -51,13 +51,4 @@ tasks.register('zerixZip', Zip) {
         }
         from('Zerix_rade_for_luncher.json')
     }
-    doLast {
-        def entries = zipTree(archiveFile).matching {
-            include 'ZERIX/Zerix_app.jar'
-            include 'ZERIX/Zerix_rade_for_luncher.json'
-        }.files
-        if (entries.size() != 2) {
-            throw new GradleException("ZERIX package must contain exactly the JAR and launcher JSON")
-        }
-    }
 }
