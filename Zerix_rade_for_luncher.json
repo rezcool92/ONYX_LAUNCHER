@@ -27,6 +27,42 @@
           "url": "https://github.com/rezcool92/ONYX_LAUNCHER/releases/download/v0.3.1/Zerix_app-0.3.1.jar"
         }
       }
+    },
+    {
+      "name": "org.apache.logging.log4j:log4j-api:2.0-beta9",
+      "downloads": {
+        "artifact": {
+          "path": "org/apache/logging/log4j/log4j-api/2.0-beta9/log4j-api-2.0-beta9.jar",
+          "url": "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-api/2.0-beta9/log4j-api-2.0-beta9.jar"
+        }
+      }
+    },
+    {
+      "name": "org.apache.logging.log4j:log4j-core:2.0-beta9",
+      "downloads": {
+        "artifact": {
+          "path": "org/apache/logging/log4j/log4j-core/2.0-beta9/log4j-core-2.0-beta9.jar",
+          "url": "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-core/2.0-beta9/log4j-core-2.0-beta9.jar"
+        }
+      }
+    },
+    {
+      "name": "org.apache.logging.log4j:log4j-slf4j-impl:2.0-beta9",
+      "downloads": {
+        "artifact": {
+          "path": "org/apache/logging/log4j/log4j-slf4j-impl/2.0-beta9/log4j-slf4j-impl-2.0-beta9.jar",
+          "url": "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-slf4j-impl/2.0-beta9/log4j-slf4j-impl-2.0-beta9.jar"
+        }
+      }
+    },
+    {
+      "name": "org.ow2.asm:asm-all:5.0.3",
+      "downloads": {
+        "artifact": {
+          "path": "org/ow2/asm/asm-all/5.0.3/asm-all-5.0.3.jar",
+          "url": "https://libraries.minecraft.net/org/ow2/asm/asm-all/5.0.3/asm-all-5.0.3.jar"
+        }
+      }
     }
   ]
 }
