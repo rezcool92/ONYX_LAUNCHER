@@ -1,11 +1,31 @@
-plugins { id 'java' }
+plugins {
+    id 'java'
+    id 'application'
+}
+
 group = 'net.zerix'
-version = '0.1.0'
+version = '0.2.0'
+
 sourceCompatibility = JavaVersion.VERSION_1_8
 targetCompatibility = JavaVersion.VERSION_1_8
+
 repositories { mavenCentral() }
-tasks.withType(JavaCompile) { options.encoding = 'UTF-8' }
+
+application {
+    mainClass = 'net.zerix.client.ui.ZerixDesktopApp'
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
 jar {
-    archiveBaseName = 'ZERIX-CLIENT-CORE'
-    manifest { attributes('Implementation-Title': 'ZERIX CLIENT Core', 'Implementation-Version': project.version) }
+    archiveBaseName = 'ZERIX-CLIENT'
+    manifest {
+        attributes(
+            'Main-Class': 'net.zerix.client.ui.ZerixDesktopApp',
+            'Implementation-Title': 'ZERIX CLIENT',
+            'Implementation-Version': project.version
+        )
+    }
 }
