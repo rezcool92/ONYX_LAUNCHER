@@ -11,8 +11,8 @@
       "name": "net.minecraft:launchwrapper:1.12"
     },
     {
-      "name": "net.zerix:zerix-app:0.3.0",
-      "url": "https://github.com/rezcool92/ONYX_LAUNCHER/releases/download/v0.3.0/"
+      "name": "net.zerix:Zerix_app:0.3.1",
+      "url": "https://github.com/rezcool92/ONYX_LAUNCHER/releases/download/v0.3.1/"
     }
   ],
   "client": {

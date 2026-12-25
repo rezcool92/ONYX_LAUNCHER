@@ -19,20 +19,28 @@ jobs:
           gradle-version: '8.7'
       - name: Compile and package ZERIX
         run: gradle clean build zerixZip
+      - name: Verify launcher package
+        run: |
+          test -f build/libs/Zerix_app-0.3.1.jar
+          test -f build/distributions/ZERIX-0.3.1.zip
+          unzip -l build/distributions/ZERIX-0.3.1.zip
+          unzip -Z1 build/distributions/ZERIX-0.3.1.zip | grep -Fx 'ZERIX/Zerix_app.jar'
+          unzip -Z1 build/distributions/ZERIX-0.3.1.zip | grep -Fx 'ZERIX/Zerix_rade_for_luncher.json'
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ZERIX-0.3.0
+          name: ZERIX-0.3.1
           path: |
-            build/libs/Zerix_app.jar
-            build/distributions/ZERIX-0.3.0.zip
+            build/libs/Zerix_app-0.3.1.jar
+            build/distributions/ZERIX-0.3.1.zip
           if-no-files-found: error
       - name: Publish launcher JAR
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.3.0
-          name: ZERIX 0.3.0
+          tag_name: v0.3.1
+          name: ZERIX 0.3.1
           files: |
-            build/libs/Zerix_app.jar
+            build/libs/Zerix_app-0.3.1.jar
             Zerix_rade_for_luncher.json
           fail_on_unmatched_files: true
+          overwrite_files: true

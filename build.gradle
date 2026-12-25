@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'net.zerix'
-version = '0.3.0'
+version = '0.3.1'
 
 sourceCompatibility = JavaVersion.VERSION_1_8
 targetCompatibility = JavaVersion.VERSION_1_8
@@ -29,6 +29,8 @@ tasks.withType(JavaCompile) {
 
 jar {
     archiveBaseName = 'Zerix_app'
+    archiveVersion = project.version
+    archiveClassifier = ''
     manifest {
         attributes(
             'Implementation-Title': 'ZERIX CLIENT',
@@ -41,11 +43,21 @@ jar {
 tasks.register('zerixZip', Zip) {
     dependsOn tasks.named('jar')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    archiveFileName = 'ZERIX-0.3.0.zip'
+    archiveFileName = "ZERIX-${project.version}.zip"
     destinationDirectory = layout.buildDirectory.dir('distributions')
     into('ZERIX') {
-        from(tasks.named('jar'))
-        rename { 'Zerix_app.jar' }
+        from(tasks.named('jar')) {
+            rename { 'Zerix_app.jar' }
+        }
         from('Zerix_rade_for_luncher.json')
+    }
+    doLast {
+        def entries = zipTree(archiveFile).matching {
+            include 'ZERIX/Zerix_app.jar'
+            include 'ZERIX/Zerix_rade_for_luncher.json'
+        }.files
+        if (entries.size() != 2) {
+            throw new GradleException("ZERIX package must contain exactly the JAR and launcher JSON")
+        }
     }
 }
