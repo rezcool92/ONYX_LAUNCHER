@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#17191f"/><stop offset="1" stop-color="#08090c"/></linearGradient><linearGradient id="r"><stop stop-color="#ff5964"/><stop offset="1" stop-color="#bd1027"/></linearGradient><linearGradient id="g"><stop stop-color="#9aff9e"/><stop offset="1" stop-color="#13b85a"/></linearGradient></defs>
+<rect width="1200" height="420" rx="32" fill="url(#bg)"/>
+<path d="M75 100H345L180 300H345" fill="none" stroke="url(#r)" stroke-width="42" stroke-linejoin="bevel"/>
+<path d="M390 100L590 300M590 100L390 300" fill="none" stroke="url(#g)" stroke-width="42"/>
+<text x="660" y="215" fill="#f4f5f7" font-family="Arial,sans-serif" font-size="88" font-weight="800" letter-spacing="9">ZERIX</text>
+<text x="666" y="282" fill="#aeb4bd" font-family="Arial,sans-serif" font-size="31" font-weight="600" letter-spacing="13">CLIENT</text>
+<path d="M665 315H1085" stroke="#313640" stroke-width="4"/><circle cx="1095" cy="315" r="5" fill="#35dc78"/>
+</svg>
