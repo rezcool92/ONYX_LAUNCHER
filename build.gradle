@@ -32,6 +32,7 @@ jar {
 
 tasks.register('zerixZip', Zip) {
     dependsOn tasks.named('jar')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     archiveFileName = 'ZERIX.zip'
     destinationDirectory = layout.buildDirectory.dir('distributions')
     into('ZERIX') {
