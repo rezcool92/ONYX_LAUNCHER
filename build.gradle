@@ -23,9 +23,23 @@ jar {
     archiveBaseName = 'ZERIX-CLIENT'
     manifest {
         attributes(
-            'Main-Class': 'net.zerix.client.ui.ZerixDesktopApp',
+            'Main-Class': 'net.zerix.client.ui.ZerixSettingsCenter',
             'Implementation-Title': 'ZERIX CLIENT',
             'Implementation-Version': project.version
         )
+    }
+}
+
+tasks.register('zerixZip', Zip) {
+    dependsOn tasks.named('jar')
+    archiveFileName = 'ZERIX.zip'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    into('ZERIX') {
+        from(tasks.named('jar'))
+        rename { 'ZERIX-CLIENT.jar' }
+        from('Zerix_client.json')
+        from('README.md') {
+            rename { 'README.txt' }
+        }
     }
 }
