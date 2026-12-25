@@ -12,7 +12,7 @@ targetCompatibility = JavaVersion.VERSION_1_8
 repositories { mavenCentral() }
 
 application {
-    mainClass = 'net.zerix.client.ui.ZerixDesktopApp'
+    mainClass = 'net.zerix.client.ui.ZerixSettingsCenter'
 }
 
 tasks.withType(JavaCompile) {
