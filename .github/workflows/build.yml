@@ -25,7 +25,7 @@ jobs:
           test -f build/distributions/ZERIX-0.3.1.zip
           unzip -l build/distributions/ZERIX-0.3.1.zip
           unzip -Z1 build/distributions/ZERIX-0.3.1.zip | grep -Fx 'ZERIX/Zerix_app.jar'
-          unzip -Z1 build/distributions/ZERIX-0.3.1.zip | grep -Fx 'ZERIX/Zerix_rade_for_luncher.json'
+          unzip -Z1 build/distributions/ZERIX-0.3.1.zip | grep -Fx 'ZERIX/ZERIX.json'
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
