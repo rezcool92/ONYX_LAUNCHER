@@ -8,6 +8,9 @@
   "minecraftArguments": "--tweakClass net.zerix.client.launch.ZerixTweaker",
   "libraries": [
     {
+      "name": "net.sf.jopt-simple:jopt-simple:4.6"
+    },
+    {
       "name": "net.minecraft:launchwrapper:1.12"
     },
     {
