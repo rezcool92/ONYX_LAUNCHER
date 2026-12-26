@@ -48,7 +48,7 @@ class MainActivity:Activity(){
  private fun editor(){screen("Pack Editor","$edition $version · ${textures.size} images selected");stages.forEachIndexed{i,p->tile(p.first,if(i<stage)"Completed stage"else if(i==stage)"Current stage"else"Next stage"){if(i<=stage)stagePage(i)}};btn("EXPORT RESOURCE PACK"){exportPack()};btn("HOME"){home()}}
  private fun stagePage(i:Int){stage=i;screen(stages[i].first,"Choose an image for each texture slot");stages[i].second.forEach{k->tile((if(textures.containsKey(k))"✓ "else"＋ ")+k,if(textures.containsKey(k))"Open drawing editor · image ready"else"Open drawing editor · blank canvas"){paintEditor(k)}};btn("COMPLETE STAGE & CONTINUE"){val missing=stages[i].second.filter{!textures.containsKey(it)};if(missing.isNotEmpty())Toast.makeText(this,"${missing.size} texture slots are still empty",Toast.LENGTH_SHORT).show()else if(i==5){stage=5;editor()}else{stage=i+1;stagePage(i+1)}};btn("BACK TO EDITOR"){editor()}}
  private fun pickImage(){startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{addCategory(Intent.CATEGORY_OPENABLE);type="image/*"},pickCode)}
- @Deprecated("Deprecated") override fun onActivityResult(req:Int,res:Int,data:Intent?){super.onActivityResult(req,res,data);if(req==pickCode&&res==RESULT_OK){val uri=data?.data?:return;try{val bytes=contentResolver.openInputStream(uri)!!.use{it.readBytes()};if(pending=="__icon__"){icon=bytes;descriptionPage()}else{val bmp=BitmapFactory.decodeByteArray(bytes,0,bytes.size);if(bmp!=null){paintView?.setBitmap(bmp.copy(Bitmap.Config.ARGB_8888,true));paintEditor(pending)}}}catch(e:Exception){Toast.makeText(this,"Could not open image",Toast.LENGTH_SHORT).show()}}}
+ @Deprecated("Deprecated") override fun onActivityResult(req:Int,res:Int,data:Intent?){super.onActivityResult(req,res,data);if(req==pickCode&&res==RESULT_OK){val uri=data?.data?:return;try{val bytes=contentResolver.openInputStream(uri)!!.use{it.readBytes()};if(pending=="__icon__"){icon=bytes;descriptionPage()}else{val bmp=BitmapFactory.decodeByteArray(bytes,0,bytes.size);if(bmp!=null){textures[pending]=bytes;paintEditor(pending)}}}catch(e:Exception){Toast.makeText(this,"Could not open image",Toast.LENGTH_SHORT).show()}}}
 
  private fun paintEditor(key:String){
   currentKey=key;screen("DRAW · $key","هر آیتم صفحه و بوم نقاشی جداگانه دارد");
@@ -59,7 +59,7 @@ class MainActivity:Activity(){
   root.addView(holder,LinearLayout.LayoutParams(-1,420).apply{bottomMargin=10})
   btn("＋ CHOOSE IMAGE / OPEN BASE TEXTURE"){pending=key;pickImage()}
   btn(if(erasing)"ERASER: ON" else "ERASER: OFF"){erasing=!erasing;paintView?.setMode(erasing,brushColor,brushSize);paintEditorRefreshTools()}
-  btn("PEN / BRUSH"){erasing=false;paintView?.setMode(false,brushColor,brushSize);paintEditor(key)}
+  btn("PEN / BRUSH"){erasing=false;paintView?.setMode(false,brushColor,brushSize);Toast.makeText(this,"Brush enabled",Toast.LENGTH_SHORT).show()}
   btn("CHOOSE COLOR"){chooseColor()}
   label("BRUSH SIZE: ${brushSize.toInt()} px",13,Color.WHITE,true)
   val seek=SeekBar(this).apply{max=60;progress=brushSize.toInt().coerceIn(1,60);setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{override fun onProgressChanged(b:SeekBar?,p:Int,u:Boolean){brushSize=p.coerceAtLeast(1).toFloat();paintView?.setMode(erasing,brushColor,brushSize)};override fun onStartTrackingTouch(b:SeekBar?){};override fun onStopTrackingTouch(b:SeekBar?){}})}
