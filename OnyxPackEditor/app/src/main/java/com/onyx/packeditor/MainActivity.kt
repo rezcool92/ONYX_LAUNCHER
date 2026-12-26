@@ -26,7 +26,7 @@ class MainActivity:Activity(){
  private val purple=Color.rgb(117,75,166); private val dark=Color.rgb(31,23,43); private val panel=Color.rgb(49,37,65)
  private lateinit var root:LinearLayout
  private var edition="Java"; private var version="1.8.9"; private var packName="My Onyx Pack"; private var description="Created with Onyx Pack Editor"; private var creator="Onyx"; private var stage=0
- private var icon:ByteArray?=null; private val textures=linkedMapOf<String,ByteArray>(); private var pending=""; private var currentKey=""; private var paintView:PaintView?=null; private var brushColor=Color.BLACK; private var brushSize=12f; private var erasing=false; private val pickCode=41
+ private var icon:ByteArray?=null; private val textures=linkedMapOf<String,ByteArray>(); private var pending=""; private var currentKey=""; private var paintView:PaintView?=null; private var brushColor=Color.BLACK; private var brushSize=12f; private var erasing=false; private var pixelResolution=16; private val pickCode=41
  private val stages=listOf(
  "LV1 · SWORDS" to listOf("wooden_sword","stone_sword","iron_sword","golden_sword","diamond_sword"),
  "LV2 · WOOLS" to listOf("white_wool","orange_wool","magenta_wool","light_blue_wool","yellow_wool","lime_wool","pink_wool","gray_wool","light_gray_wool","cyan_wool","purple_wool","blue_wool","brown_wool","green_wool","red_wool","black_wool"),
@@ -51,22 +51,33 @@ class MainActivity:Activity(){
  @Deprecated("Deprecated") override fun onActivityResult(req:Int,res:Int,data:Intent?){super.onActivityResult(req,res,data);if(req==pickCode&&res==RESULT_OK){val uri=data?.data?:return;try{val bytes=contentResolver.openInputStream(uri)!!.use{it.readBytes()};if(pending=="__icon__"){icon=bytes;descriptionPage()}else{val bmp=BitmapFactory.decodeByteArray(bytes,0,bytes.size);if(bmp!=null){textures[pending]=bytes;paintEditor(pending)}}}catch(e:Exception){Toast.makeText(this,"Could not open image",Toast.LENGTH_SHORT).show()}}}
 
  private fun paintEditor(key:String){
-  currentKey=key;screen("DRAW · $key","هر آیتم صفحه و بوم نقاشی جداگانه دارد");
-  val existing=textures[key]?.let{BitmapFactory.decodeByteArray(it,0,it.size)}
-  val bmp=existing?.copy(Bitmap.Config.ARGB_8888,true)?:Bitmap.createBitmap(512,512,Bitmap.Config.ARGB_8888).apply{eraseColor(Color.TRANSPARENT)}
+  currentKey=key
+  screen("PIXEL ART · $key","Minecraft texture editor · هر مربع یک پیکسل است")
+  val imported=textures[key]?.let{BitmapFactory.decodeByteArray(it,0,it.size)}
+  val bmp=Bitmap.createBitmap(pixelResolution,pixelResolution,Bitmap.Config.ARGB_8888)
+  bmp.eraseColor(Color.TRANSPARENT)
+  if(imported!=null) Canvas(bmp).drawBitmap(Bitmap.createScaledBitmap(imported,pixelResolution,pixelResolution,false),0f,0f,Paint().apply{isFilterBitmap=false})
   paintView=PaintView(bmp)
-  val holder=FrameLayout(this).apply{setBackgroundColor(Color.WHITE);addView(paintView,FrameLayout.LayoutParams(-1,420))}
-  root.addView(holder,LinearLayout.LayoutParams(-1,420).apply{bottomMargin=10})
-  btn("＋ CHOOSE IMAGE / OPEN BASE TEXTURE"){pending=key;pickImage()}
-  btn(if(erasing)"ERASER: ON" else "ERASER: OFF"){erasing=!erasing;paintView?.setMode(erasing,brushColor,brushSize);paintEditorRefreshTools()}
-  btn("PEN / BRUSH"){erasing=false;paintView?.setMode(false,brushColor,brushSize);Toast.makeText(this,"Brush enabled",Toast.LENGTH_SHORT).show()}
-  btn("CHOOSE COLOR"){chooseColor()}
-  label("BRUSH SIZE: ${brushSize.toInt()} px",13,Color.WHITE,true)
-  val seek=SeekBar(this).apply{max=60;progress=brushSize.toInt().coerceIn(1,60);setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{override fun onProgressChanged(b:SeekBar?,p:Int,u:Boolean){brushSize=p.coerceAtLeast(1).toFloat();paintView?.setMode(erasing,brushColor,brushSize)};override fun onStartTrackingTouch(b:SeekBar?){};override fun onStopTrackingTouch(b:SeekBar?){}})}
-  root.addView(seek)
-  btn("CLEAR CANVAS"){AlertDialog.Builder(this).setTitle("Clear drawing?").setMessage("تمام نقاشی این آیتم پاک شود؟").setNegativeButton("CANCEL",null).setPositiveButton("CLEAR"){_,_->paintView?.clear()}.show()}
-  btn("SAVE THIS EDIT"){val b=paintView?.bitmap;if(b!=null){val out=java.io.ByteArrayOutputStream();b.compress(Bitmap.CompressFormat.PNG,100,out);textures[key]=out.toByteArray();Toast.makeText(this,"$key saved",Toast.LENGTH_SHORT).show();stagePage(stage)}}
+  val holder=FrameLayout(this).apply{setBackgroundColor(Color.rgb(38,32,48));addView(paintView,FrameLayout.LayoutParams(-1,440))}
+  root.addView(holder,LinearLayout.LayoutParams(-1,440).apply{bottomMargin=10})
+  label("GRID: \${pixelResolution} × \${pixelResolution}  ·  TAP OR DRAG TO COLOR",12,0xFFE9DDF5.toInt(),true)
+  btn("GRID SIZE · \${pixelResolution} × \${pixelResolution}"){chooseGridSize()}
+  btn("＋ IMPORT BASE TEXTURE"){pending=key;pickImage()}
+  btn(if(erasing)"ERASER: ON" else "ERASER: OFF"){erasing=!erasing;paintView?.setMode(erasing,brushColor);paintEditorRefreshTools()}
+  btn("PIXEL PEN"){erasing=false;paintView?.setMode(false,brushColor);paintEditorRefreshTools()}
+  btn("CHOOSE PIXEL COLOR"){chooseColor()}
+  btn("CLEAR ALL PIXELS"){AlertDialog.Builder(this).setTitle("Clear texture?").setMessage("تمام پیکسل‌های این تکسچر پاک شوند؟").setNegativeButton("CANCEL",null).setPositiveButton("CLEAR"){_,_->paintView?.clear()}.show()}
+  btn("SAVE PIXEL ART"){val b=paintView?.bitmap;if(b!=null){val out=java.io.ByteArrayOutputStream();b.compress(Bitmap.CompressFormat.PNG,100,out);textures[key]=out.toByteArray();Toast.makeText(this,"\$key saved · \${pixelResolution}×\${pixelResolution}",Toast.LENGTH_SHORT).show();stagePage(stage)}}
   btn("BACK TO ITEMS"){stagePage(stage)}
+ }
+ private fun chooseGridSize(){
+  val sizes=arrayOf("8 × 8","16 × 16","32 × 32","64 × 64")
+  AlertDialog.Builder(this).setTitle("Pixel canvas size").setItems(sizes){_,which->
+   val next=intArrayOf(8,16,32,64)[which]
+   val old=paintView?.bitmap
+   pixelResolution=next
+   if(old!=null){val scaled=Bitmap.createScaledBitmap(old,next,next,false);paintView=PaintView(scaled);paintEditor(currentKey)}
+  }.show()
  }
  private fun paintEditorRefreshTools(){paintView?.setMode(erasing,brushColor,brushSize);Toast.makeText(this,if(erasing)"Eraser enabled" else "Brush enabled",Toast.LENGTH_SHORT).show()}
  private fun chooseColor(){
@@ -79,21 +90,47 @@ class MainActivity:Activity(){
  }
  inner class PaintView(start:Bitmap):View(this){
   var bitmap:Bitmap=start
-  private var lastX=0f;private var lastY=0f
-  private val drawPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply{style=Paint.Style.STROKE;strokeCap=Paint.Cap.ROUND;strokeJoin=Paint.Join.ROUND}
-  private val imagePaint=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+  private var lastCol=-1;private var lastRow=-1
+  private val pixelPaint=Paint().apply{isAntiAlias=false;isFilterBitmap=false;style=Paint.Style.FILL}
+  private val gridPaint=Paint().apply{color=0x665B5265;style=Paint.Style.STROKE;strokeWidth=1f}
   private var erase=false
-  init{setLayerType(View.LAYER_TYPE_SOFTWARE,null);setMode(false,brushColor,brushSize)}
-  fun replaceBitmap(b:Bitmap?){if(b!=null){bitmap=b;invalidate()}}
-  fun setMode(e:Boolean,c:Int,size:Float){erase=e;drawPaint.color=if(e)Color.TRANSPARENT else c;drawPaint.strokeWidth=size;drawPaint.xfermode=if(e)android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)else null}
+  init{setLayerType(View.LAYER_TYPE_SOFTWARE,null);setMode(false,brushColor)}
+  fun setMode(e:Boolean,c:Int){erase=e;pixelPaint.color=c}
   fun clear(){bitmap.eraseColor(Color.TRANSPARENT);invalidate()}
-  override fun onDraw(c:Canvas){super.onDraw(c);val scale=minOf(width.toFloat()/bitmap.width,height.toFloat()/bitmap.height);val w=bitmap.width*scale;val h=bitmap.height*scale;val left=(width-w)/2;val top=(height-h)/2;c.drawBitmap(bitmap,null,RectF(left,top,left+w,top+h),imagePaint)}
+  private fun cellAt(x:Float,y:Float):Pair<Int,Int>?{
+   val side=minOf(width.toFloat(),height.toFloat())*0.94f
+   val left=(width-side)/2f;val top=(height-side)/2f
+   if(x<left||y<top||x>=left+side||y>=top+side)return null
+   val col=((x-left)/side*bitmap.width).toInt().coerceIn(0,bitmap.width-1)
+   val row=((y-top)/side*bitmap.height).toInt().coerceIn(0,bitmap.height-1)
+   return col to row
+  }
+  private fun putPixel(col:Int,row:Int){bitmap.setPixel(col,row,if(erase)Color.TRANSPARENT else pixelPaint.color)}
+  override fun onDraw(c:Canvas){
+   super.onDraw(c)
+   val side=minOf(width.toFloat(),height.toFloat())*0.94f
+   val left=(width-side)/2f;val top=(height-side)/2f
+   val cell=side/bitmap.width
+   val checker=Paint().apply{isAntiAlias=false}
+   for(y in 0 until bitmap.height)for(x in 0 until bitmap.width){
+    checker.color=if((x+y)%2==0)0xFFEEEAF2.toInt() else 0xFFD4CEDD.toInt()
+    c.drawRect(left+x*cell,top+y*cell,left+(x+1)*cell,top+(y+1)*cell,checker)
+    val color=bitmap.getPixel(x,y)
+    if(Color.alpha(color)>0){pixelPaint.color=color;c.drawRect(left+x*cell,top+y*cell,left+(x+1)*cell,top+(y+1)*cell,pixelPaint)}
+   }
+   for(i in 0..bitmap.width){val p=left+i*cell;c.drawLine(p,top,p,top+side,gridPaint);c.drawLine(left,p,left+side,p,gridPaint)}
+   pixelPaint.color=brushColor
+  }
   override fun onTouchEvent(e:MotionEvent):Boolean{
-   val scale=minOf(width.toFloat()/bitmap.width,height.toFloat()/bitmap.height);val left=(width-bitmap.width*scale)/2;val top=(height-bitmap.height*scale)/2
-   val x=((e.x-left)/scale).coerceIn(0f,bitmap.width.toFloat());val y=((e.y-top)/scale).coerceIn(0f,bitmap.height.toFloat())
-   when(e.action){MotionEvent.ACTION_DOWN->{lastX=x;lastY=y;return true};MotionEvent.ACTION_MOVE,MotionEvent.ACTION_UP->{Canvas(bitmap).drawLine(lastX,lastY,x,y,drawPaint);lastX=x;lastY=y;invalidate();return true}}
+   when(e.action){
+    MotionEvent.ACTION_DOWN->{val cell=cellAt(e.x,e.y)?:return true;lastCol=cell.first;lastRow=cell.second;putPixel(lastCol,lastRow);invalidate();parent?.requestDisallowInterceptTouchEvent(true);return true}
+    MotionEvent.ACTION_MOVE->{val cell=cellAt(e.x,e.y)?:return true;val dx=cell.first-lastCol;val dy=cell.second-lastRow;val steps=maxOf(kotlin.math.abs(dx),kotlin.math.abs(dy),1);for(i in 1..steps){val x=lastCol+dx*i/steps;val y=lastRow+dy*i/steps;putPixel(x,y)};lastCol=cell.first;lastRow=cell.second;invalidate();return true}
+    MotionEvent.ACTION_UP->{lastCol=-1;lastRow=-1;performClick();return true}
+    MotionEvent.ACTION_CANCEL->{lastCol=-1;lastRow=-1;return true}
+   }
    return true
   }
+  override fun performClick():Boolean{super.performClick();return true}
  }
 
  private fun exportPack(){try{val ext=if(edition=="Bedrock")"mcpack"else"zip";val out=File(getExternalFilesDir(null),"${packName.replace(Regex("[^A-Za-z0-9_-]"),"_")}-$edition.$ext");ZipOutputStream(FileOutputStream(out)).use{z->fun put(p:String,b:ByteArray){z.putNextEntry(ZipEntry(p));z.write(b);z.closeEntry()};if(edition=="Java"){val fmt=when(version){"1.8.9"->1;"1.12.2"->3;"1.16.5"->6;"1.20.1"->15;else->34};put("pack.mcmeta",JSONObject().put("pack",JSONObject().put("pack_format",fmt).put("description",description)).toString(2).toByteArray());textures.forEach{(k,b)->put("assets/minecraft/${javaPath(k)}",b)};icon?.let{put("pack.png",it)}}else{val manifest=JSONObject().put("format_version",2).put("header",JSONObject().put("name",packName).put("description",description).put("uuid",UUID.randomUUID().toString()).put("version",org.json.JSONArray("[1,0,0]")).put("min_engine_version",org.json.JSONArray("[1,21,0]"))).put("modules",org.json.JSONArray().put(JSONObject().put("type","resources").put("uuid",UUID.randomUUID().toString()).put("version",org.json.JSONArray("[1,0,0]"))));put("manifest.json",manifest.toString(2).toByteArray());textures.forEach{(k,b)->put("textures/${bedrockPath(k)}",b)};icon?.let{put("pack_icon.png",it)}}};Toast.makeText(this,"Saved ${out.name} in app files",Toast.LENGTH_LONG).show();val u=androidx.core.content.FileProvider.getUriForFile(this,"$packageName.provider",out);startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type="application/zip";putExtra(Intent.EXTRA_STREAM,u);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},"Share pack"))}catch(e:Exception){Toast.makeText(this,"Export error: ${e.message}",Toast.LENGTH_LONG).show()}}
