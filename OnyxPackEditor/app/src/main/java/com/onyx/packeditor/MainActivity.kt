@@ -76,15 +76,15 @@ class MainActivity:Activity(){
    val next=intArrayOf(8,16,32,64)[which]
    val old=paintView?.bitmap
    pixelResolution=next
-   if(old!=null){val scaled=Bitmap.createScaledBitmap(old,next,next,false);paintView=PaintView(scaled);paintEditor(currentKey)}
+   if(old!=null){val scaled=Bitmap.createScaledBitmap(old,next,next,false);val out=java.io.ByteArrayOutputStream();scaled.compress(Bitmap.CompressFormat.PNG,100,out);textures[currentKey]=out.toByteArray();paintEditor(currentKey)}
   }.show()
  }
- private fun paintEditorRefreshTools(){paintView?.setMode(erasing,brushColor,brushSize);Toast.makeText(this,if(erasing)"Eraser enabled" else "Brush enabled",Toast.LENGTH_SHORT).show()}
+ private fun paintEditorRefreshTools(){paintView?.setMode(erasing,brushColor);Toast.makeText(this,if(erasing)"Eraser enabled" else "Brush enabled",Toast.LENGTH_SHORT).show()}
  private fun chooseColor(){
   val names=arrayOf("Black","White","Red","Green","Blue","Yellow","Purple","Orange","Custom HEX")
   val colors=intArrayOf(Color.BLACK,Color.WHITE,Color.RED,Color.GREEN,Color.BLUE,Color.YELLOW,0xFF9C27B0.toInt(),0xFFFF9800.toInt())
   AlertDialog.Builder(this).setTitle("Choose drawing color").setItems(names){_,which->
-   if(which<colors.size){brushColor=colors[which];erasing=false;paintView?.setMode(false,brushColor,brushSize)}
+   if(which<colors.size){brushColor=colors[which];erasing=false;paintView?.setMode(false,brushColor)}
    else{val input=EditText(this).apply{hint="#RRGGBB";inputType=InputType.TYPE_CLASS_TEXT};AlertDialog.Builder(this).setTitle("Custom HEX color").setView(input).setNegativeButton("CANCEL",null).setPositiveButton("APPLY"){_,_->try{brushColor=Color.parseColor(input.text.toString().trim());erasing=false;paintView?.setMode(false,brushColor,brushSize)}catch(_:Exception){Toast.makeText(this,"Invalid color",Toast.LENGTH_SHORT).show()}}.show()}
   }.show()
  }
