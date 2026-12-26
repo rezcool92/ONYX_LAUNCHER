@@ -2,6 +2,16 @@ package com.onyx.packeditor
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.view.MotionEvent
+import android.app.AlertDialog
+import android.widget.SeekBar
+import android.text.InputType
+import android.widget.FrameLayout
 import android.os.Bundle
 import android.view.View
 import android.widget.*
@@ -16,7 +26,7 @@ class MainActivity:Activity(){
  private val purple=Color.rgb(117,75,166); private val dark=Color.rgb(31,23,43); private val panel=Color.rgb(49,37,65)
  private lateinit var root:LinearLayout
  private var edition="Java"; private var version="1.8.9"; private var packName="My Onyx Pack"; private var description="Created with Onyx Pack Editor"; private var creator="Onyx"; private var stage=0
- private var icon:ByteArray?=null; private val textures=linkedMapOf<String,ByteArray>(); private var pending=""; private val pickCode=41
+ private var icon:ByteArray?=null; private val textures=linkedMapOf<String,ByteArray>(); private var pending=""; private var currentKey=""; private var paintView:PaintView?=null; private var brushColor=Color.BLACK; private var brushSize=12f; private var erasing=false; private val pickCode=41
  private val stages=listOf(
  "LV1 · SWORDS" to listOf("wooden_sword","stone_sword","iron_sword","golden_sword","diamond_sword"),
  "LV2 · WOOLS" to listOf("white_wool","orange_wool","magenta_wool","light_blue_wool","yellow_wool","lime_wool","pink_wool","gray_wool","light_gray_wool","cyan_wool","purple_wool","blue_wool","brown_wool","green_wool","red_wool","black_wool"),
@@ -36,9 +46,56 @@ class MainActivity:Activity(){
  private fun versions(){val list=if(edition=="Java")listOf("1.8.9","1.12.2","1.16.5","1.20.1","1.21.4")else listOf("1.21.50","1.21.60","1.21.70","1.21.80","1.21.90");screen("$edition Version","Choose target version");list.forEach{v->btn(v){version=v;descriptionPage()}};btn("BACK"){newProject()}}
  private fun descriptionPage(){screen("Description Pack","Pack information and icon");val n=field("PACK NAME",packName);val d=field("DESCRIPTION",description);val c=field("CREATOR",creator);btn("CHOOSE PACK ICON"){pending="__icon__";pickImage()};btn("SAVE & OPEN PACK EDITOR"){packName=n.text.toString().ifBlank{"My Onyx Pack"};description=d.text.toString();creator=c.text.toString();stage=0;editor()};btn("BACK"){versions()}}
  private fun editor(){screen("Pack Editor","$edition $version · ${textures.size} images selected");stages.forEachIndexed{i,p->tile(p.first,if(i<stage)"Completed stage"else if(i==stage)"Current stage"else"Next stage"){if(i<=stage)stagePage(i)}};btn("EXPORT RESOURCE PACK"){exportPack()};btn("HOME"){home()}}
- private fun stagePage(i:Int){stage=i;screen(stages[i].first,"Choose an image for each texture slot");stages[i].second.forEach{k->tile((if(textures.containsKey(k))"✓ "else"＋ ")+k,if(textures.containsKey(k))"Image selected"else"Tap to choose image"){pending=k;pickImage()}};btn("COMPLETE STAGE & CONTINUE"){val missing=stages[i].second.filter{!textures.containsKey(it)};if(missing.isNotEmpty())Toast.makeText(this,"${missing.size} texture slots are still empty",Toast.LENGTH_SHORT).show()else if(i==5){stage=5;editor()}else{stage=i+1;stagePage(i+1)}};btn("BACK TO EDITOR"){editor()}}
+ private fun stagePage(i:Int){stage=i;screen(stages[i].first,"Choose an image for each texture slot");stages[i].second.forEach{k->tile((if(textures.containsKey(k))"✓ "else"＋ ")+k,if(textures.containsKey(k))"Open drawing editor · image ready"else"Open drawing editor · blank canvas"){paintEditor(k)}};btn("COMPLETE STAGE & CONTINUE"){val missing=stages[i].second.filter{!textures.containsKey(it)};if(missing.isNotEmpty())Toast.makeText(this,"${missing.size} texture slots are still empty",Toast.LENGTH_SHORT).show()else if(i==5){stage=5;editor()}else{stage=i+1;stagePage(i+1)}};btn("BACK TO EDITOR"){editor()}}
  private fun pickImage(){startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{addCategory(Intent.CATEGORY_OPENABLE);type="image/*"},pickCode)}
- @Deprecated("Deprecated") override fun onActivityResult(req:Int,res:Int,data:Intent?){super.onActivityResult(req,res,data);if(req==pickCode&&res==RESULT_OK){val uri=data?.data?:return;try{val bytes=contentResolver.openInputStream(uri)!!.use{it.readBytes()};if(pending=="__icon__")icon=bytes else textures[pending]=bytes;if(pending=="__icon__")descriptionPage()else stagePage(stage)}catch(e:Exception){Toast.makeText(this,"Could not open image",Toast.LENGTH_SHORT).show()}}}
+ @Deprecated("Deprecated") override fun onActivityResult(req:Int,res:Int,data:Intent?){super.onActivityResult(req,res,data);if(req==pickCode&&res==RESULT_OK){val uri=data?.data?:return;try{val bytes=contentResolver.openInputStream(uri)!!.use{it.readBytes()};if(pending=="__icon__"){icon=bytes;descriptionPage()}else{val bmp=BitmapFactory.decodeByteArray(bytes,0,bytes.size);if(bmp!=null){paintView?.setBitmap(bmp.copy(Bitmap.Config.ARGB_8888,true));paintEditor(pending)}}}catch(e:Exception){Toast.makeText(this,"Could not open image",Toast.LENGTH_SHORT).show()}}}
+
+ private fun paintEditor(key:String){
+  currentKey=key;screen("DRAW · $key","هر آیتم صفحه و بوم نقاشی جداگانه دارد");
+  val existing=textures[key]?.let{BitmapFactory.decodeByteArray(it,0,it.size)}
+  val bmp=existing?.copy(Bitmap.Config.ARGB_8888,true)?:Bitmap.createBitmap(512,512,Bitmap.Config.ARGB_8888).apply{eraseColor(Color.TRANSPARENT)}
+  paintView=PaintView(bmp)
+  val holder=FrameLayout(this).apply{setBackgroundColor(Color.WHITE);addView(paintView,FrameLayout.LayoutParams(-1,420))}
+  root.addView(holder,LinearLayout.LayoutParams(-1,420).apply{bottomMargin=10})
+  btn("＋ CHOOSE IMAGE / OPEN BASE TEXTURE"){pending=key;pickImage()}
+  btn(if(erasing)"ERASER: ON" else "ERASER: OFF"){erasing=!erasing;paintView?.setMode(erasing,brushColor,brushSize);paintEditorRefreshTools()}
+  btn("PEN / BRUSH"){erasing=false;paintView?.setMode(false,brushColor,brushSize);paintEditor(key)}
+  btn("CHOOSE COLOR"){chooseColor()}
+  label("BRUSH SIZE: ${brushSize.toInt()} px",13,Color.WHITE,true)
+  val seek=SeekBar(this).apply{max=60;progress=brushSize.toInt().coerceIn(1,60);setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{override fun onProgressChanged(b:SeekBar?,p:Int,u:Boolean){brushSize=p.coerceAtLeast(1).toFloat();paintView?.setMode(erasing,brushColor,brushSize)};override fun onStartTrackingTouch(b:SeekBar?){};override fun onStopTrackingTouch(b:SeekBar?){}})}
+  root.addView(seek)
+  btn("CLEAR CANVAS"){AlertDialog.Builder(this).setTitle("Clear drawing?").setMessage("تمام نقاشی این آیتم پاک شود؟").setNegativeButton("CANCEL",null).setPositiveButton("CLEAR"){_,_->paintView?.clear()}.show()}
+  btn("SAVE THIS EDIT"){val b=paintView?.bitmap;if(b!=null){val out=java.io.ByteArrayOutputStream();b.compress(Bitmap.CompressFormat.PNG,100,out);textures[key]=out.toByteArray();Toast.makeText(this,"$key saved",Toast.LENGTH_SHORT).show();stagePage(stage)}}
+  btn("BACK TO ITEMS"){stagePage(stage)}
+ }
+ private fun paintEditorRefreshTools(){paintView?.setMode(erasing,brushColor,brushSize);Toast.makeText(this,if(erasing)"Eraser enabled" else "Brush enabled",Toast.LENGTH_SHORT).show()}
+ private fun chooseColor(){
+  val names=arrayOf("Black","White","Red","Green","Blue","Yellow","Purple","Orange","Custom HEX")
+  val colors=intArrayOf(Color.BLACK,Color.WHITE,Color.RED,Color.GREEN,Color.BLUE,Color.YELLOW,0xFF9C27B0.toInt(),0xFFFF9800.toInt())
+  AlertDialog.Builder(this).setTitle("Choose drawing color").setItems(names){_,which->
+   if(which<colors.size){brushColor=colors[which];erasing=false;paintView?.setMode(false,brushColor,brushSize)}
+   else{val input=EditText(this).apply{hint="#RRGGBB";inputType=InputType.TYPE_CLASS_TEXT};AlertDialog.Builder(this).setTitle("Custom HEX color").setView(input).setNegativeButton("CANCEL",null).setPositiveButton("APPLY"){_,_->try{brushColor=Color.parseColor(input.text.toString().trim());erasing=false;paintView?.setMode(false,brushColor,brushSize)}catch(_:Exception){Toast.makeText(this,"Invalid color",Toast.LENGTH_SHORT).show()}}.show()}
+  }.show()
+ }
+ inner class PaintView(start:Bitmap):View(this){
+  var bitmap:Bitmap=start
+  private var lastX=0f;private var lastY=0f
+  private val drawPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply{style=Paint.Style.STROKE;strokeCap=Paint.Cap.ROUND;strokeJoin=Paint.Join.ROUND}
+  private val imagePaint=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+  private var erase=false
+  init{setLayerType(View.LAYER_TYPE_SOFTWARE,null);setMode(false,brushColor,brushSize)}
+  fun setBitmap(b:Bitmap?){if(b!=null){bitmap=b;invalidate()}}
+  fun setMode(e:Boolean,c:Int,size:Float){erase=e;drawPaint.color=if(e)Color.TRANSPARENT else c;drawPaint.strokeWidth=size;drawPaint.xfermode=if(e)android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)else null}
+  fun clear(){bitmap.eraseColor(Color.TRANSPARENT);invalidate()}
+  override fun onDraw(c:Canvas){super.onDraw(c);val scale=minOf(width.toFloat()/bitmap.width,height.toFloat()/bitmap.height);val w=bitmap.width*scale;val h=bitmap.height*scale;val left=(width-w)/2;val top=(height-h)/2;c.drawBitmap(bitmap,null,RectF(left,top,left+w,top+h),imagePaint)}
+  override fun onTouchEvent(e:MotionEvent):Boolean{
+   val scale=minOf(width.toFloat()/bitmap.width,height.toFloat()/bitmap.height);val left=(width-bitmap.width*scale)/2;val top=(height-bitmap.height*scale)/2
+   val x=((e.x-left)/scale).coerceIn(0f,bitmap.width.toFloat());val y=((e.y-top)/scale).coerceIn(0f,bitmap.height.toFloat())
+   when(e.action){MotionEvent.ACTION_DOWN->{lastX=x;lastY=y;return true};MotionEvent.ACTION_MOVE,MotionEvent.ACTION_UP->{Canvas(bitmap).drawLine(lastX,lastY,x,y,drawPaint);lastX=x;lastY=y;invalidate();return true}}
+   return true
+  }
+ }
+
  private fun exportPack(){try{val ext=if(edition=="Bedrock")"mcpack"else"zip";val out=File(getExternalFilesDir(null),"${packName.replace(Regex("[^A-Za-z0-9_-]"),"_")}-$edition.$ext");ZipOutputStream(FileOutputStream(out)).use{z->fun put(p:String,b:ByteArray){z.putNextEntry(ZipEntry(p));z.write(b);z.closeEntry()};if(edition=="Java"){val fmt=when(version){"1.8.9"->1;"1.12.2"->3;"1.16.5"->6;"1.20.1"->15;else->34};put("pack.mcmeta",JSONObject().put("pack",JSONObject().put("pack_format",fmt).put("description",description)).toString(2).toByteArray());textures.forEach{(k,b)->put("assets/minecraft/${javaPath(k)}",b)};icon?.let{put("pack.png",it)}}else{val manifest=JSONObject().put("format_version",2).put("header",JSONObject().put("name",packName).put("description",description).put("uuid",UUID.randomUUID().toString()).put("version",org.json.JSONArray("[1,0,0]")).put("min_engine_version",org.json.JSONArray("[1,21,0]"))).put("modules",org.json.JSONArray().put(JSONObject().put("type","resources").put("uuid",UUID.randomUUID().toString()).put("version",org.json.JSONArray("[1,0,0]"))));put("manifest.json",manifest.toString(2).toByteArray());textures.forEach{(k,b)->put("textures/${bedrockPath(k)}",b)};icon?.let{put("pack_icon.png",it)}}};Toast.makeText(this,"Saved ${out.name} in app files",Toast.LENGTH_LONG).show();val u=androidx.core.content.FileProvider.getUriForFile(this,"$packageName.provider",out);startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type="application/zip";putExtra(Intent.EXTRA_STREAM,u);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},"Share pack"))}catch(e:Exception){Toast.makeText(this,"Export error: ${e.message}",Toast.LENGTH_LONG).show()}}
  private fun javaPath(k:String)=when{k.endsWith("_wool")->"textures/blocks/$k.png";k.startsWith("sky_")->"optifine/sky/world0/$k.png";k.contains("gui")||k.contains("inventory")||k=="hearts"||k=="food"||k=="armor_changer"->"textures/gui/$k.png";k.contains("sword")||k.contains("pearl")||k=="egg"||k.contains("axe")||k.contains("pickaxe")->"textures/items/$k.png";else->"textures/blocks/$k.png"}
  private fun bedrockPath(k:String)=when{k.startsWith("sky_")->"environment/$k.png";k.contains("gui")||k.contains("inventory")||k=="hearts"||k=="food"->"ui/$k.png";k.contains("sword")||k.contains("pearl")||k=="egg"||k.contains("axe")||k.contains("pickaxe")->"items/$k.png";else->"blocks/$k.png"}
