@@ -84,7 +84,7 @@ class MainActivity:Activity(){
   private val imagePaint=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
   private var erase=false
   init{setLayerType(View.LAYER_TYPE_SOFTWARE,null);setMode(false,brushColor,brushSize)}
-  fun setBitmap(b:Bitmap?){if(b!=null){bitmap=b;invalidate()}}
+  fun replaceBitmap(b:Bitmap?){if(b!=null){bitmap=b;invalidate()}}
   fun setMode(e:Boolean,c:Int,size:Float){erase=e;drawPaint.color=if(e)Color.TRANSPARENT else c;drawPaint.strokeWidth=size;drawPaint.xfermode=if(e)android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)else null}
   fun clear(){bitmap.eraseColor(Color.TRANSPARENT);invalidate()}
   override fun onDraw(c:Canvas){super.onDraw(c);val scale=minOf(width.toFloat()/bitmap.width,height.toFloat()/bitmap.height);val w=bitmap.width*scale;val h=bitmap.height*scale;val left=(width-w)/2;val top=(height-h)/2;c.drawBitmap(bitmap,null,RectF(left,top,left+w,top+h),imagePaint)}
