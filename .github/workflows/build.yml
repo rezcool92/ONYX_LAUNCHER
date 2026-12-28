@@ -35,7 +35,7 @@ jobs:
             build/distributions/ZERIX-0.4.0.zip
           if-no-files-found: error
       - name: Publish launcher JAR
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/zerix-0.4.0-ui' || github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.4.0
