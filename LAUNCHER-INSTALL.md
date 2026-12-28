@@ -1,26 +1,27 @@
-# ZERIX launcher manifests (Java 1.8.9 + OptiFine)
+# ZERIX 0.4.0 — Minecraft Java 1.8.9
 
-This branch adds separate version manifests for TLauncher and PojavLauncher.
-Both manifests deliberately inherit the exact OptiFine profile ID:
-`1.8.9-OptiFine_HD_U_M5`. Do not rename this parent unless the installed
-OptiFine profile uses a different exact ID.
+This build adds a custom in-game ZERIX control panel (Right Shift), original red/green vector icons, configurable HUD widgets, persistent settings, Fullbright and a custom crosshair.
 
 ## PojavLauncher
-Copy `PojavLauncher/ZERIX.json` to:
+Install OptiFine 1.8.9 first. The parent profile ID must be exactly:
+`1.8.9-OptiFine_HD_U_M5`
+
+Copy `PojavLauncher/ZERIX.json` into:
 `.minecraft/versions/ZERIX/ZERIX.json`
 
-The parent profile must already exist at:
-`.minecraft/versions/1.8.9-OptiFine_HD_U_M5/1.8.9-OptiFine_HD_U_M5.json`
-
-Keep the original OptiFine profile and the existing Minecraft libraries. Merge
-the ZERIX library entries; do not delete or replace the whole libraries folder.
+The version folder and JSON filename must both be `ZERIX`. Keep the OptiFine parent profile and its JAR intact. Do not rename the parent unless the actual installed OptiFine profile has a different ID; if so, update `inheritsFrom` to that exact ID.
 
 ## TLauncher
-Use `TLauncher/Zerix_rade_for_luncher.json` as the ZERIX version manifest.
-The same OptiFine parent profile and ZERIX library artifact must be present.
+Use `TLauncher/Zerix_rade_for_luncher.json` as the ZERIX version manifest. The same OptiFine parent profile is required.
 
-## Important
-These are manifests, not a complete binary release. The referenced
-`Zerix_app-0.3.1.jar` must be published at the GitHub release URL shown in
-the manifests. This branch does not upload or replace that binary. No successful
-launch on Pojav or TLauncher is claimed until tested on both launchers.
+## Controls and settings
+- Right Shift: open/close ZERIX menu
+- HUD page: toggle Keystrokes, CPS, FPS and coordinates
+- Visual page: toggle Fullbright and custom crosshair
+- Settings are stored in `.minecraft/config/zerix.properties`
+
+## Scope
+OptiFine remains the Minecraft 1.8.9 rendering/base profile. ZERIX owns its menu, icons and supported HUD presentation. This does not claim to reproduce every OptiFine feature or every feature listed in the earlier catalogue. Motion blur, ping and other not-yet-implemented modules are not presented as working toggles.
+
+## Validation
+The GitHub Actions build checks Java compilation and package contents. PojavLauncher and TLauncher runtime compatibility still requires an actual launch test on each launcher.
