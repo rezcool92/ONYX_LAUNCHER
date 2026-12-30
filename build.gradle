@@ -48,8 +48,8 @@ tasks.register('zerixZip', Zip) {
         from(tasks.named('jar')) {
             rename { 'Zerix_app.jar' }
         }
-        from('Zerix_rade_for_luncher.json') {
-            rename { 'ZERIX.json' }
+        from('Zerix_1.8.9-pj.json') {
+            rename { 'Zerix_1.8.9-pj.json' }
         }
     }
 }
