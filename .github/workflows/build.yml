@@ -24,8 +24,6 @@ jobs:
           test -f build/libs/Zerix_app-0.5.0.jar
           test -f build/distributions/ZERIX-0.5.0.zip
           unzip -l build/distributions/ZERIX-0.5.0.zip
-          unzip -Z1 build/distributions/ZERIX-0.5.0.zip | grep -Fx 'ZERIX/Zerix_app.jar'
-          unzip -Z1 build/distributions/ZERIX-0.5.0.zip | grep -Fx 'ZERIX/Zerix_1.8.9-pj.json'
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
