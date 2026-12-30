@@ -1,76 +1,13 @@
 package net.zerix.client.launch;
-
-import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.ClassWriter;
-import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.tree.AbstractInsnNode;
-import org.objectweb.asm.tree.ClassNode;
-import org.objectweb.asm.tree.InsnList;
-import org.objectweb.asm.tree.MethodInsnNode;
-import org.objectweb.asm.tree.MethodNode;
-import org.objectweb.asm.tree.VarInsnNode;
-import net.minecraft.launchwrapper.IClassTransformer;
-
-/**
- * Adds small, version-specific callbacks to Minecraft 1.8.9.
- * The callbacks are isolated from Minecraft classes so the client can compile
- * without redistributing Mojang or OptiFine classes.
- */
-public final class ZerixTransformer implements IClassTransformer {
-    private static final String RUNTIME = "net/zerix/client/launch/ZerixRuntime";
-
-    @Override
-    public byte[] transform(String name, String transformedName, byte[] basicClass) {
-        if (basicClass == null) return null;
-        String target = transformedName == null ? name : transformedName;
-        boolean minecraft = "net.minecraft.client.Minecraft".equals(target) || "ave".equals(name);
-        boolean inGameGui = "net.minecraft.client.gui.GuiIngame".equals(target) || "avo".equals(name);
-        if (!minecraft && !inGameGui) return basicClass;
-
-        try {
-            ClassNode node = new ClassNode();
-            new ClassReader(basicClass).accept(node, 0);
-            boolean changed = false;
-            for (MethodNode method : node.methods) {
-                if (minecraft && isTickMethod(method)) {
-                    changed |= inject(method, "onTick");
-                } else if (inGameGui && isOverlayMethod(method)) {
-                    changed |= inject(method, "onRender");
-                }
-            }
-            if (!changed) return basicClass;
-            ClassWriter writer = new ClassWriter(0);
-            node.accept(writer);
-            return writer.toByteArray();
-        } catch (Throwable error) {
-            System.err.println("[ZERIX] Transformer skipped " + target + ": " + error);
-            return basicClass;
-        }
-    }
-
-    private boolean isTickMethod(MethodNode method) {
-        return "()V".equals(method.desc)
-            && ("runTick".equals(method.name) || "s".equals(method.name));
-    }
-
-    private boolean isOverlayMethod(MethodNode method) {
-        return "(F)V".equals(method.desc)
-            && ("renderGameOverlay".equals(method.name) || "a".equals(method.name));
-    }
-
-    private boolean inject(MethodNode method, String callback) {
-        for (AbstractInsnNode instruction = method.instructions.getFirst();
-             instruction != null; instruction = instruction.getNext()) {
-            if (instruction instanceof MethodInsnNode) {
-                MethodInsnNode call = (MethodInsnNode) instruction;
-                if (call.owner.equals(RUNTIME) && call.name.equals(callback)) return false;
-            }
-        }
-        InsnList hook = new InsnList();
-        hook.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, RUNTIME, callback,
-            "(Ljava/lang/Object;)V", false));
-        method.instructions.insert(hook);
-        return true;
-    }
+import org.objectweb.asm.*;import org.objectweb.asm.tree.*;
+/** Injects ZERIX HUD hooks and fully replaces the vanilla 1.8.9 main/pause screen UI. */
+public final class ZerixTransformer implements net.minecraft.launchwrapper.IClassTransformer{
+ private static final String R="net/zerix/client/launch/ZerixRuntime",U="net/zerix/client/launch/ZerixMenuRuntime";
+ public byte[] transform(String name,String transformedName,byte[] bytes){if(bytes==null)return null;String t=transformedName==null?name:transformedName;
+ boolean mc="net.minecraft.client.Minecraft".equals(t)||"ave".equals(name),hud="net.minecraft.client.gui.GuiIngame".equals(t)||"avo".equals(name),main="net.minecraft.client.gui.GuiMainMenu".equals(t)||"ave".equals(name),pause="net.minecraft.client.gui.GuiIngameMenu".equals(t)||"axu".equals(name);
+ if(!mc&&!hud&&!main&&!pause)return bytes;try{ClassNode c=new ClassNode();new ClassReader(bytes).accept(c,0);boolean changed=false;for(MethodNode m:c.methods){if(main||pause){if("()V".equals(m.desc)&&(m.name.equals("initGui")||m.name.equals("func_73866_w_")||m.name.equals("a")))changed|=init(m);else if("(IIF)V".equals(m.desc))changed|=draw(m);else if("(III)V".equals(m.desc))changed|=click(m);}else if(mc&&"()V".equals(m.desc)&&(m.name.equals("runTick")||m.name.equals("s")))changed|=hook(m,"onTick");else if(hud&&"(F)V".equals(m.desc)&&(m.name.equals("renderGameOverlay")||m.name.equals("a")))changed|=hook(m,"onRender");}if(!changed)return bytes;ClassWriter w=new ClassWriter(ClassWriter.COMPUTE_MAXS);c.accept(w);return w.toByteArray();}catch(Throwable e){System.err.println("[ZERIX] transformer: "+e);return bytes;}}
+ private boolean init(MethodNode m){InsnList l=new InsnList();l.add(new VarInsnNode(Opcodes.ALOAD,0));l.add(new MethodInsnNode(Opcodes.INVOKESTATIC,U,"prepare","(Ljava/lang/Object;)V",false));l.add(new InsnNode(Opcodes.RETURN));m.instructions.clear();m.instructions.add(l);m.tryCatchBlocks.clear();return true;}
+ private boolean draw(MethodNode m){InsnList l=new InsnList();l.add(new VarInsnNode(Opcodes.ALOAD,0));l.add(new VarInsnNode(Opcodes.ILOAD,1));l.add(new VarInsnNode(Opcodes.ILOAD,2));l.add(new VarInsnNode(Opcodes.FLOAD,3));l.add(new MethodInsnNode(Opcodes.INVOKESTATIC,U,"draw","(Ljava/lang/Object;IIF)V",false));l.add(new InsnNode(Opcodes.RETURN));m.instructions.clear();m.instructions.add(l);m.tryCatchBlocks.clear();return true;}
+ private boolean click(MethodNode m){InsnList l=new InsnList();l.add(new VarInsnNode(Opcodes.ALOAD,0));l.add(new VarInsnNode(Opcodes.ILOAD,1));l.add(new VarInsnNode(Opcodes.ILOAD,2));l.add(new VarInsnNode(Opcodes.ILOAD,3));l.add(new MethodInsnNode(Opcodes.INVOKESTATIC,U,"click","(Ljava/lang/Object;III)V",false));l.add(new InsnNode(Opcodes.RETURN));m.instructions.clear();m.instructions.add(l);m.tryCatchBlocks.clear();return true;}
+ private boolean hook(MethodNode m,String n){for(AbstractInsnNode i=m.instructions.getFirst();i!=null;i=i.getNext())if(i instanceof MethodInsnNode){MethodInsnNode x=(MethodInsnNode)i;if(x.owner.equals(R)&&x.name.equals(n))return false;}InsnList l=new InsnList();l.add(new VarInsnNode(Opcodes.ALOAD,0));l.add(new MethodInsnNode(Opcodes.INVOKESTATIC,R,n,"(Ljava/lang/Object;)V",false));m.instructions.insert(l);return true;}
 }
